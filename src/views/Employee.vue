@@ -7,7 +7,8 @@
         <el-splitter>
             <el-splitter-panel :resizable="false">
                 <div class="left">
-                    <video ref="video"></video>
+                    <!-- <RtcCamera :vid="route.params.id + ''" height="480" ref="video" class="camera" /> -->
+                    <MjpgCamera :vid="route.params.id + ''" height="480" ref="video" class="camera" />
                 </div>
             </el-splitter-panel>
             <el-splitter-panel size="20%" :collapsible="true">
@@ -20,8 +21,10 @@
                         <div v-if="aiState">AI精神状态：{{ aiState }}</div>
                     </div>
                     <div>
-                        <el-button type="primary" :icon="VideoCamera" @click="playCam"
-                            :disabled="playing">加载监控</el-button>
+                        <el-button @click="controlCamera" :type="camBtn.type" :icon="camBtn.icon"
+                            :loading="camBtn.loading">
+                            {{ camBtn.text }}
+                        </el-button>
                         <el-button type="primary" :icon="Cpu" @click="analyseState"
                             :loading="analysing">AI分析</el-button>
                     </div>
@@ -32,44 +35,64 @@
 </template>
 
 <script setup lang="ts">
+import MjpgCamera from '@/components/MjpgCamera.vue';
 import useEmployeeInfo, { type EmployeeInfo } from '@/hooks/useEmployeeInfo';
-import { Cpu, VideoCamera } from '@element-plus/icons-vue';
+import { Cpu, VideoCamera, VideoPause, VideoPlay } from '@element-plus/icons-vue';
 import { ElAvatar, ElPageHeader, ElSplitterPanel } from 'element-plus';
-import { onActivated, onDeactivated, ref, useTemplateRef } from 'vue';
+import { onActivated, onDeactivated, ref, shallowRef, useTemplateRef, watchEffect } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 const route = useRoute()
 const router = useRouter()
-
 const { getInfo, ai } = useEmployeeInfo()
 const info = ref<EmployeeInfo>()
 const analysing = ref(false)
 const aiState = ref<string>()
-const playing = ref(false)
 
 const video = useTemplateRef('video')
-let pc: RTCPeerConnection | undefined
 
-async function playCam() {
-    playing.value = true
-    pc = new RTCPeerConnection();
-    pc.addTransceiver('video', { direction: 'recvonly' });
 
-    if (video.value) {
-        const videoEl = video.value
-        pc.ontrack = (evt) => videoEl.srcObject = evt.streams[0]!;
-        videoEl.play()
+const camBtn = shallowRef({
+    type: "primary",
+    icon: VideoCamera,
+    loading: false,
+    text: "加载监控"
+})
+
+
+watchEffect(() => {
+    if (video.value?.available) {
+        if (video.value.playing) {
+            camBtn.value = {
+                icon: VideoPause,
+                text: "暂停监控",
+                type: "success",
+                loading: false
+            }
+        } else {
+            camBtn.value = {
+                icon: VideoPlay,
+                text: "播放监控",
+                type: "success",
+                loading: false
+            }
+        }
+    } else {
+        camBtn.value = {
+            type: "primary",
+            icon: VideoCamera,
+            text: "加载监控",
+            loading: video.value?.loading ?? false,
+        }
     }
-    const offer = await pc.createOffer();
-    await pc.setLocalDescription(offer);
+})
 
-    const resp = await fetch('/api/offer', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ sdp: pc.localDescription!.sdp, type: pc.localDescription!.type })
-    });
-    const answer = await resp.json();
-    await pc.setRemoteDescription(answer);
-    video.value?.play()
+async function controlCamera() {
+    if (video.value?.playing) {
+        video.value.pause()
+    } else {
+        await video.value?.load()
+        video.value?.play()
+    }
 }
 
 async function analyseState() {
@@ -87,11 +110,7 @@ onActivated(async () => {
 })
 
 onDeactivated(() => {
-    pc?.close()
     analysing.value = false
-    playing.value = false
-    if (video.value) video.value.src = ""
-
 })
 </script>
 
@@ -100,8 +119,8 @@ onDeactivated(() => {
     display: flex;
     justify-content: center;
 
-    video {
-        height: 480px;
+    .camera {
+        width: 100%;
     }
 }
 

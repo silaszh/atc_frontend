@@ -159,10 +159,6 @@ const collapse = ref(false)
 	user-select: none;
 	position: relative;
 
-	// .el-menu-item.is-active {
-	// 	background-color: #e6f7ff;
-	// }
-
 	.collapse-btn {
 		position: absolute;
 		bottom: 0;
