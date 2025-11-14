@@ -1,7 +1,10 @@
 <template>
-    <el-row v-loading="loading" class="container">
-        <img ref="img" :id="vid" :width="width" :height="height" />
-        <canvas ref="canvas" :id="vid + 'canvas'" :width="width" :height="height"></canvas>
+    <el-row v-loading="loading" class="container" :style="{
+        height: height + 'px',
+        width: width + 'px'
+    }">
+        <img v-show="available" ref="img" :id="vid"/>
+        <canvas v-show="available" ref="canvas"></canvas>
     </el-row>
 </template>
 
@@ -13,7 +16,6 @@ const img = useTemplateRef('img')
 
 const { vid, autoload } = defineProps<{ vid: string, autoload?: boolean, width?: string, height?: string }>();
 
-let pc: RTCPeerConnection | undefined
 const available = ref(false)
 const loading = ref(false)
 const playing = ref(false)
@@ -30,8 +32,6 @@ function pause() {
     if (canvas.value && img.value) {
         const ctx = canvas.value.getContext("2d")
         const { width, height } = img.value
-        canvas.value!.width = width
-        canvas.value!.height = height
         ctx!.drawImage(img.value, 0, 0, width, height)
     }
     playing.value = false
@@ -39,8 +39,9 @@ function pause() {
 
 async function load() {
     if (available.value) return
+    loading.value = true
     if (img.value) {
-        img.value.src = "/api/stream"
+        img.value.src = `/api/stream?id=${vid}`
         img.value.addEventListener("load", () => {
             if (canvas.value) {
                 canvas.value.width = img.value!.width
@@ -61,7 +62,6 @@ onActivated(() => {
 
 onDeactivated(() => {
     available.value = false
-    pc?.close()
     if (img.value) {
         img.value.src = ""
     }
@@ -82,16 +82,23 @@ defineExpose({
 <style lang="scss" scoped>
 .container {
     padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    position: relative;
     display: flex;
     justify-content: center;
-    align-items: center;
+
+    &>* {
+        max-width: 100%;
+        // max-height: 100%;
+        // width: 100%;
+        height: 100%;
+    }
 
     img {
-        max-width: 100%;
-        max-height: 100%;
-        width: fit-content;
-        height: fit-content;
-        position: relative;
+        object-fit: cover;
+        object-position: center;
     }
 
     canvas {

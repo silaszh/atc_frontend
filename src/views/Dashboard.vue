@@ -3,10 +3,10 @@
         <el-col :span="16" class="item"></el-col>
         <el-col :span="6" class="item">
             <div id="camera-container">
+                <MjpgCamera vid="23373331" autoload />
                 <MjpgCamera vid="23373332" autoload />
-                <MjpgCamera vid="23373332" autoload />
-                <MjpgCamera vid="23373332" autoload />
-                <MjpgCamera vid="23373332" autoload />
+                <MjpgCamera vid="23373333" autoload />
+                <MjpgCamera vid="23373334" autoload />
             </div>
         </el-col>
     </el-row>

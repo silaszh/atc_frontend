@@ -32,48 +32,23 @@ function viewDetails(id: string) {
 
 const list = [
     {
-        id: '23370001',
+        id: '23373331',
         status: '🟢',
         login_time: '2025/10/29 10:23'
     },
     {
-        id: '23370002',
+        id: '23373332',
         status: '🔴',
         login_time: '2025/10/29 10:23'
     },
     {
-        id: '23370002',
+        id: '23373333',
         status: '🔴',
         login_time: '2025/10/29 10:23'
     },
     {
-        id: '23370001',
-        status: '🟢',
-        login_time: '2025/10/29 10:23'
-    },
-    {
-        id: '23370001',
-        status: '🟢',
-        login_time: '2025/10/29 10:23'
-    },
-    {
-        id: '23370001',
-        status: '🟢',
-        login_time: '2025/10/29 10:23'
-    },
-    {
-        id: '23370001',
-        status: '🟢',
-        login_time: '2025/10/29 10:23'
-    },
-    {
-        id: '23370001',
-        status: '🟢',
-        login_time: '2025/10/29 10:23'
-    },
-    {
-        id: '23370001',
-        status: '🟢',
+        id: '23373334',
+        status: '🔴',
         login_time: '2025/10/29 10:23'
     },
 ]
@@ -94,11 +69,11 @@ li {
     margin: 16px 0;
     border: 2px #333 solid;
     border-radius: 4px;
-&:hover {
-    cursor: pointer;
-    background-color: lightgray;
-}
+
+    &:hover {
+        cursor: pointer;
+        background-color: lightgray;
+    }
 
 }
-
 </style>
