@@ -3,14 +3,14 @@
         height: height + 'px',
         width: width + 'px'
     }">
-        <img v-show="available" ref="img" :id="vid"/>
+        <img v-show="available" ref="img" :id="vid" />
         <canvas v-show="available" ref="canvas"></canvas>
     </el-row>
 </template>
 
 <script setup lang="ts">
 import { ElRow } from 'element-plus';
-import { onActivated, onDeactivated, ref, useTemplateRef } from 'vue';
+import { onActivated, onDeactivated, onMounted, onUnmounted, ref, useTemplateRef } from 'vue';
 const canvas = useTemplateRef('canvas')
 const img = useTemplateRef('img')
 
@@ -53,6 +53,13 @@ async function load() {
     }
 }
 
+onMounted(() => {
+    if (autoload) {
+        load()
+        play()
+    }
+})
+
 onActivated(() => {
     if (autoload) {
         load()
@@ -61,6 +68,15 @@ onActivated(() => {
 })
 
 onDeactivated(() => {
+    available.value = false
+    if (img.value) {
+        img.value.src = ""
+    }
+    loading.value = false
+    playing.value = false
+})
+
+onUnmounted(() => {
     available.value = false
     if (img.value) {
         img.value.src = ""

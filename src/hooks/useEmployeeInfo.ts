@@ -1,7 +1,7 @@
 export interface EmployeeInfo {
 	id: string
 	name: string
-	state: string
+	age: string
 	avatar: string
 }
 
@@ -12,7 +12,7 @@ export default function useEmployeeInfo() {
 	}
 
 	async function ai(id: string) {
-        // TODO
+		// TODO
 		return 'sleepy'
 	}
 

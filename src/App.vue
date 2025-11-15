@@ -20,7 +20,7 @@
 		</el-header>
 		<el-container>
 			<el-aside :class="{ collapse }">
-				<el-menu class="menu" :router="true" :collapse="collapse" :default-active="route.name as string">
+				<el-menu class="menu" :router="true" :collapse="collapse" :default-active="(route.name as string)">
 					<el-menu-item index="dashboard" route="/">
 						<el-icon>
 							<HomeFilled />
@@ -61,7 +61,7 @@
 
 <script setup lang="ts">
 import { Expand, Fold, HomeFilled, Monitor, ChatLineRound } from '@element-plus/icons-vue';
-import { ElMenu, ElMenuItem } from 'element-plus';
+import { ElContainer, ElHeader, ElAside, ElMain, ElMenu, ElMenuItem, ElIcon } from 'element-plus';
 import { ref } from 'vue';
 import { RouterView, useRoute } from 'vue-router';
 

@@ -25,6 +25,7 @@ import ChatMessage from '@/components/ChatMessage.vue';
 import { Upload } from '@element-plus/icons-vue';
 import useLLM from '@/hooks/useLLM';
 import ChatResponse from '@/components/ChatResponse.vue';
+import { ElIcon, ElScrollbar } from 'element-plus';
 
 const scrollbar = useTemplateRef("scrollbar")
 
@@ -53,7 +54,7 @@ async function sendMessage() {
 }
 
 onUpdated(() => {
-    scrollbar.value.setScrollTop(scrollbar.value.wrapRef.scrollHeight);
+    scrollbar.value?.setScrollTop(scrollbar.value.wrapRef!.scrollHeight);
 });
 
 function sendMessageByEnter(event: KeyboardEvent) {

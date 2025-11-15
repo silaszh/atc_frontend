@@ -17,7 +17,7 @@
                     <div class="info">
                         <div>{{ route.params.id }}</div>
                         <div>{{ info?.name }}</div>
-                        <div>精神状态：{{ info?.state }}</div>
+                        <!-- <div>精神状态：{{ info?.state }}</div> -->
                         <div v-if="aiState">AI精神状态：{{ aiState }}</div>
                     </div>
                     <div>
@@ -38,13 +38,16 @@
 import MjpgCamera from '@/components/MjpgCamera.vue';
 // import RtcCamera from '@/components/RtcCamera.vue';
 import useEmployeeInfo, { type EmployeeInfo } from '@/hooks/useEmployeeInfo';
+import { useEmployeeStore } from '@/stores/employee';
 import { Cpu, VideoCamera, VideoPause, VideoPlay } from '@element-plus/icons-vue';
-import { ElAvatar, ElPageHeader, ElSplitterPanel } from 'element-plus';
+import { ElAvatar, ElButton, ElMessage, ElPageHeader, ElSplitter, ElSplitterPanel } from 'element-plus';
 import { onActivated, onDeactivated, ref, shallowRef, useTemplateRef, watchEffect } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 const route = useRoute()
 const router = useRouter()
 const { getInfo, ai } = useEmployeeInfo()
+const employeeStore = useEmployeeStore()
+
 const info = ref<EmployeeInfo>()
 const analysing = ref(false)
 const aiState = ref<string>()
@@ -53,7 +56,7 @@ const video = useTemplateRef('video')
 
 
 const camBtn = shallowRef({
-    type: "primary",
+    type: "primary" as "primary" | "success",
     icon: VideoCamera,
     loading: false,
     text: "加载监控"
@@ -88,6 +91,10 @@ watchEffect(() => {
 })
 
 async function controlCamera() {
+    if (!employeeStore.selected?.online) {
+        ElMessage("该员工当前不在线，无法加载监控")
+        return
+    }
     if (video.value?.playing) {
         video.value.pause()
     } else {
@@ -107,6 +114,7 @@ function goBack() {
 }
 
 onActivated(async () => {
+    console.log(info.value)
     info.value = await getInfo(route.params.id as string)
 })
 
