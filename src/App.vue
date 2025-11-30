@@ -19,7 +19,7 @@
 			</div>
 		</el-header>
 		<el-container>
-			<el-aside :class="{ collapse }">
+			<el-aside :class="{ collapse, aside: true }">
 				<el-menu class="menu" :router="true" :collapse="collapse" :default-active="(route.name as string)">
 					<el-menu-item index="dashboard" route="/">
 						<el-icon>
@@ -96,47 +96,69 @@ const collapse = ref(false)
 		position: relative;
 		top: -10px;
 	}
+
+	.wave-container {
+		position: absolute;
+		bottom: 0;
+		left: 0;
+		width: 100%;
+		height: 30px;
+		z-index: 1;
+
+		.waves {
+			position: absolute;
+			bottom: 0;
+			left: 0;
+			width: 100%;
+			height: 30px;
+			min-height: 30px;
+
+			.parallax>use {
+				animation: move-forever 12s cubic-bezier(0.55, 0.5, 0.45, 0.5) infinite;
+
+				&:nth-child(1) {
+					animation-delay: -2s;
+					animation-duration: 7s;
+				}
+
+				&:nth-child(2) {
+					animation-delay: -3s;
+					animation-duration: 10s;
+				}
+
+				&:nth-child(3) {
+					animation-delay: -4s;
+					animation-duration: 13s;
+				}
+
+				&:nth-child(4) {
+					animation-delay: -5s;
+					animation-duration: 20s;
+				}
+			}
+		}
+	}
 }
 
-.wave-container {
-	position: absolute;
-	bottom: 0;
-	left: 0;
-	width: 100%;
-	height: 30px;
-	z-index: 1;
-}
+.aside {
+	transition: width .5s;
+	overflow-x: hidden;
 
-.waves {
-	position: absolute;
-	bottom: 0;
-	left: 0;
-	width: 100%;
-	height: 30px;
-	min-height: 30px;
-}
+	.menu {
+		height: 100%;
+		user-select: none;
+		position: relative;
 
-.parallax>use {
-	animation: move-forever 12s cubic-bezier(0.55, 0.5, 0.45, 0.5) infinite;
-
-	&:nth-child(1) {
-		animation-delay: -2s;
-		animation-duration: 7s;
+		.collapse-btn {
+			position: absolute;
+			bottom: 0;
+			left: 0;
+			right: 0;
+		}
 	}
 
-	&:nth-child(2) {
-		animation-delay: -3s;
-		animation-duration: 10s;
-	}
-
-	&:nth-child(3) {
-		animation-delay: -4s;
-		animation-duration: 13s;
-	}
-
-	&:nth-child(4) {
-		animation-delay: -5s;
-		animation-duration: 20s;
+	&.collapse {
+		width: calc(var(--el-menu-icon-width) + var(--el-menu-base-level-padding)*2);
 	}
 }
 
@@ -150,22 +172,6 @@ const collapse = ref(false)
 	}
 }
 
-.collapse {
-	width: auto;
-}
-
-.menu {
-	height: 100%;
-	user-select: none;
-	position: relative;
-
-	.collapse-btn {
-		position: absolute;
-		bottom: 0;
-		left: 0;
-		right: 0;
-	}
-}
 
 .main {
 	height: calc(100vh - 90px);

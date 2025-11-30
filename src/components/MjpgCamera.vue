@@ -41,7 +41,7 @@ async function load() {
     if (available.value) return
     loading.value = true
     if (img.value) {
-        img.value.src = `/api/stream?id=${vid}`
+        img.value.src = `/api/streams/${vid}`
         img.value.addEventListener("load", () => {
             if (canvas.value) {
                 canvas.value.width = img.value!.width

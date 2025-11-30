@@ -5,6 +5,7 @@
                 <el-statistic class="num" title="在线人数" :value="employeeStore.online.length"
                     :suffix="'/ ' + employeeStore.employees.length" />
                 <h2>系统已守护飞行安全{{ duration }}</h2>
+                <Pie class="pie" :data="pieData" :options="options" />
             </el-card>
         </el-col>
         <el-col :span="6">
@@ -28,18 +29,52 @@
 </template>
 
 <script setup lang="ts">
-import MjpgCamera from '@/components/MjpgCamera.vue';
-import { useEmployeeStore } from '@/stores/employee';
-import { ArrowRight, Refresh } from '@element-plus/icons-vue';
 import { ElButton, ElCard, ElCol, ElEmpty, ElIcon, ElRow, ElStatistic, ElLink } from 'element-plus';
+import { ArrowRight, Refresh } from '@element-plus/icons-vue';
+import { Pie } from 'vue-chartjs';
+
+import { Chart as ChartJS, ArcElement, Tooltip, type ChartData, type ChartOptions } from 'chart.js'
+import dayjs from 'dayjs';
 import { computed, onBeforeMount, onUnmounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
-import dayjs from 'dayjs';
+
+import MjpgCamera from '@/components/MjpgCamera.vue';
+import { useEmployeeStore } from '@/stores/employee';
+
+ChartJS.register(ArcElement, Tooltip)
 
 const employeeStore = useEmployeeStore()
 const router = useRouter();
 
 const firstFour = computed(() => employeeStore.online.slice(0, 4))
+const pieData = computed(() => {
+    const online = employeeStore.online.length
+    const offline = employeeStore.employees.length - online
+    return {
+        labels: ['在线', '离线'],
+        datasets: [
+            {
+                backgroundColor: ['#409EFF', '#909399'],
+                data: [online, offline],
+            }
+        ]
+    } as ChartData<'pie'>
+})
+
+const options: ChartOptions<'pie'> = {
+    plugins: {
+        tooltip: {
+            titleFont: {
+                size: 18
+            },
+            bodyFont: {
+                size: 24
+            },
+            boxPadding: 6
+        }
+    }
+}
+
 const duration = ref('');
 
 function seeMore() {
@@ -86,11 +121,19 @@ onUnmounted(() => {
         grid-template-rows: repeat(3, 1fr);
         grid-template-areas:
             "num time"
-            "num chart"
-            "num chart";
+            "pie chart"
+            "pie chart";
 
         .num {
             grid-area: num;
+        }
+
+        .pie {
+            grid-area: pie;
+            max-width: 100%;
+            max-height: 100%;
+            width: auto !important;
+            height: auto !important;
         }
     }
 

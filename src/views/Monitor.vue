@@ -8,20 +8,24 @@
                     </el-icon>
                     {{ employee.id }} |
                     {{ employee.name }}
-                    <!-- {{ employee.login_time }} -->
                 </el-col>
-                <el-col :span="1">{{ employee.online ? '🟢' : '🔴' }}</el-col>
+                <el-col :span="1" class="circle-container">
+                    <el-tooltip :content="loginTime(employee.last_login_time)" placement="top">
+                        <div class="circle" :class="{ online: employee.online }"></div>
+                    </el-tooltip>
+                </el-col>
             </el-row>
         </li>
     </ul>
 </template>
 
 <script setup lang="ts">
-import { ElRow, ElCol,ElIcon } from 'element-plus';
+import { ElRow, ElCol, ElIcon, ElTooltip } from 'element-plus';
 import { User } from '@element-plus/icons-vue'
 import { useRouter } from 'vue-router';
 import { useEmployeeStore } from '@/stores/employee';
 import { onBeforeMount, onUnmounted } from 'vue';
+import type { Dayjs } from 'dayjs';
 
 const router = useRouter()
 
@@ -36,28 +40,10 @@ function viewDetails(idx: number) {
     })
 }
 
-// const list = [
-//     {
-//         id: '23373331',
-//         status: '🟢',
-//         login_time: '2025/10/29 10:23'
-//     },
-//     {
-//         id: '23373332',
-//         status: '🔴',
-//         login_time: '2025/10/29 10:23'
-//     },
-//     {
-//         id: '23373333',
-//         status: '🔴',
-//         login_time: '2025/10/29 10:23'
-//     },
-//     {
-//         id: '23373334',
-//         status: '🔴',
-//         login_time: '2025/10/29 10:23'
-//     },
-// ]
+function loginTime(time: Dayjs) {
+    if (!time.isValid()) return '从未登录'
+    return time.format('YYYY-MM-DD HH:mm:ss')
+}
 
 onBeforeMount(() => {
     employeeStore.startPolling()
@@ -81,12 +67,34 @@ li {
     height: 60px;
     line-height: 60px;
     margin: 16px 0;
-    border: 2px #333 solid;
+    border: 1px solid var(--el-border-color);
+    // box-shadow: var(--el-box-shadow-lighter);
     border-radius: 4px;
+    transition: .3s;
+
+    .circle-container{
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+    
+    .circle {
+        $d: 16px;
+        width: $d;
+        height: $d;
+        border-radius: 50%;
+
+        &.online {
+            background-color: #67C23A;
+        }
+
+        // offline
+        background-color: #F56C6C;
+    }
 
     &:hover {
         cursor: pointer;
-        background-color: lightgray;
+        background-color: #eee;
     }
 
 }

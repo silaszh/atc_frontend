@@ -1,3 +1,5 @@
+import type { Dayjs } from 'dayjs'
+import dayjs from 'dayjs'
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 
@@ -5,6 +7,14 @@ export interface BriefEmployeeInfo {
 	id: string
 	name: string
 	online: boolean
+	last_login_time: Dayjs
+}
+
+export interface RawEmployeeInfo {
+	id: string
+	name: string
+	online: boolean
+	last_login_time: string
 }
 
 export const useEmployeeStore = defineStore('employee', () => {
@@ -16,9 +26,12 @@ export const useEmployeeStore = defineStore('employee', () => {
 	let pollingCnt = 0
 
 	async function fetchEmployees() {
-		const res = await fetch('/api/getEmployees')
-		const data = await res.json()
-		employees.value = data
+		const res = await fetch('/api/employees')
+		const data: RawEmployeeInfo[] = await res.json()
+		employees.value = data.map(emp => ({
+			...emp,
+			last_login_time: dayjs(emp.last_login_time),
+		}))
 	}
 
 	function startPolling() {
@@ -28,7 +41,6 @@ export const useEmployeeStore = defineStore('employee', () => {
 		}
 		fetchEmployees()
 		pollingInterval = setInterval(() => {
-			console.log('fethcing')
 			fetchEmployees()
 		}, 15000)
 	}

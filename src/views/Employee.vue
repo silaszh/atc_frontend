@@ -36,7 +36,6 @@
 
 <script setup lang="ts">
 import MjpgCamera from '@/components/MjpgCamera.vue';
-// import RtcCamera from '@/components/RtcCamera.vue';
 import useEmployeeInfo, { type EmployeeInfo } from '@/hooks/useEmployeeInfo';
 import { useEmployeeStore } from '@/stores/employee';
 import { Cpu, VideoCamera, VideoPause, VideoPlay } from '@element-plus/icons-vue';
