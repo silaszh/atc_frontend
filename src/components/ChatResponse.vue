@@ -1,6 +1,6 @@
 <template>
-    <el-row justify="start">
-        <el-col :span="20">
+    <el-row justify="center">
+        <el-col :span="22">
             <span class="bubble" v-html="html">
             </span>
         </el-col>
@@ -39,7 +39,7 @@ onBeforeMount(() => {
     margin: 12px;
     padding: 12px;
     float: left;
-    background-color: #edf3fe;
+    // background-color: #edf3fe;
     // border: 1px solid var(--el-border-color);
     // white-space: pre-wrap;
     border-radius: 20px;

@@ -20,6 +20,6 @@ import { ElRow, ElCol } from 'element-plus'
     background-color: #edf3fe;
     // border: 1px solid var(--el-border-color);
     white-space: pre-wrap;
-    border-radius: 20px;
+    border-radius: 16px;
 }
 </style>

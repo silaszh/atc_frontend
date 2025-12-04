@@ -1,18 +1,24 @@
 <template>
-    <div class="chat-container">
+    <div class="chat-container" @click="toggleCollapse(false)">
         <el-scrollbar class="chat" ref="scrollbar">
-            <template v-for="{ role, content } in messages">
+            <template v-if="messages.length" v-for="{ role, content } in messages">
                 <ChatMessage v-if="role == 'user'">
                     {{ content }}
                 </ChatMessage>
                 <ChatResponse v-else :raw="content" />
             </template>
+            <div v-else id="welcome">
+                欢迎回来！今天需要了解什么？
+            </div>
         </el-scrollbar>
-        <div id="chatbox">
-            <textarea v-model="msg" @keypress.enter.prevent="sendMessageByEnter"></textarea>
+        <div id="chatbox" :class="{ collapsed }">
+            <textarea v-model="msg" ref="textarea" @keypress.enter.prevent="sendMessageByEnter"></textarea>
             <div id="send">
-                <el-icon id="send-btn" @click="sendMessage">
-                    <Upload />
+                <el-icon v-if="msg" id="send-btn" @click="sendMessage">
+                    <Top />
+                </el-icon>
+                <el-icon v-else id="col-btn" @click.stop="toggleCollapse">
+                    <Bottom />
                 </el-icon>
             </div>
         </div>
@@ -22,24 +28,21 @@
 <script setup lang="ts">
 import { onUpdated, ref, useTemplateRef } from 'vue';
 import ChatMessage from '@/components/ChatMessage.vue';
-import { Upload } from '@element-plus/icons-vue';
+import { Top, Bottom } from '@element-plus/icons-vue';
 import useLLM from '@/hooks/useLLM';
 import ChatResponse from '@/components/ChatResponse.vue';
 import { ElIcon, ElScrollbar } from 'element-plus';
 
 const scrollbar = useTemplateRef("scrollbar")
+const textarea = useTemplateRef("textarea")
 
 const messages = ref<{
     role: 'user' | 'assistant';
     content: string;
-}[]>([
-    /*     { role: 'user', content: "99898989889" },
-        { role: 'assistant', content: "hello world" },
-        { role: 'assistant', content: "hello world" },
-        { role: 'user', content: "hello world" },
-        { role: 'assistant', content: "hello world" }, */
-])
+}[]>([])
+
 const msg = ref<string>("")
+const collapsed = ref<boolean>(false)
 
 const { prompt } = useLLM()
 
@@ -65,6 +68,17 @@ function sendMessageByEnter(event: KeyboardEvent) {
     }
 }
 
+function toggleCollapse(force?: boolean) {
+    if (typeof force === "boolean") {
+        collapsed.value = force;
+    } else {
+        collapsed.value = !collapsed.value;
+    }
+    if (!collapsed.value) {
+        textarea.value?.focus();
+    }
+}
+
 </script>
 
 <style lang="scss" scoped>
@@ -78,6 +92,18 @@ function sendMessageByEnter(event: KeyboardEvent) {
 
     .chat {
         width: 80%;
+
+        #welcome {
+            margin: 100px;
+            font-size: 26px;
+            color: #666;
+            text-align: center;
+            // background: linear-gradient(to top, #91EAE4, #86A8E7, #7F7FD5);
+            //  background: linear-gradient(to bottom, #0575e6, #021b79);
+            background: linear-gradient(to bottom, #00d2ff, #3a7bd5);
+            background-clip: text;
+            color: transparent;
+        }
     }
 
     #chatbox {
@@ -85,37 +111,58 @@ function sendMessageByEnter(event: KeyboardEvent) {
         bottom: 0;
         left: 0;
         right: 0;
-        width: 80%;
-        height: 200px;
+        width: 70%;
+        height: 160px;
         flex-shrink: 0;
         background-color: #fff;
         border-radius: 20px;
-        box-shadow: 5px 5px 10px #b3b3b3,
-            -5px -5px 10px #fff;
+        box-shadow: var(--el-box-shadow-light);
         box-sizing: border-box;
         padding: 16px;
         margin-bottom: 8px;
+        overflow: hidden;
+        transition: .3s;
+
+        &.collapsed {
+            width: 0;
+            padding: 0;
+            height: 0;
+        }
 
         textarea {
             width: 100%;
-            height: 80%;
+            height: 70%;
             border: none;
             outline: none;
             resize: none;
             font-size: 16px;
             font-family: '微软雅黑';
+            scrollbar-width: none;
         }
 
         #send {
             width: 100%;
-            bottom: 0;
             font-size: 30px;
             padding: 2px;
             display: flex;
             justify-content: right;
 
             #send-btn {
+                border-radius: 50%;
+                font-size: 24px;
+                text-align: center;
+                padding: 5px;
+                border: 1px solid var(--el-border-color);
                 margin-right: 8px;
+
+                background-color: rgb(51, 126, 204);
+                color: #fff;
+            }
+
+            #col-btn {
+                @extend #send-btn;
+                background-color: #fff;
+                color: rgb(51, 126, 204);
             }
         }
     }
