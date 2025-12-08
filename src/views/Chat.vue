@@ -7,9 +7,7 @@
                 </ChatMessage>
                 <ChatResponse v-else :raw="content" />
             </template>
-            <div v-else id="welcome">
-                欢迎回来！今天需要了解什么？
-            </div>
+            <Welcome v-else id="welcome" @task="(task) => { msg = task; sendMessage(); }" />
         </el-scrollbar>
         <div id="chatbox" :class="{ collapsed }">
             <textarea v-model="msg" ref="textarea" @keypress.enter.prevent="sendMessageByEnter"></textarea>
@@ -32,6 +30,7 @@ import { Top, Bottom } from '@element-plus/icons-vue';
 import useLLM from '@/hooks/useLLM';
 import ChatResponse from '@/components/ChatResponse.vue';
 import { ElIcon, ElScrollbar } from 'element-plus';
+import Welcome from '@/components/Welcome.vue';
 
 const scrollbar = useTemplateRef("scrollbar")
 const textarea = useTemplateRef("textarea")
@@ -94,15 +93,8 @@ function toggleCollapse(force?: boolean) {
         width: 80%;
 
         #welcome {
-            margin: 100px;
-            font-size: 26px;
-            color: #666;
-            text-align: center;
-            // background: linear-gradient(to top, #91EAE4, #86A8E7, #7F7FD5);
-            //  background: linear-gradient(to bottom, #0575e6, #021b79);
-            background: linear-gradient(to bottom, #00d2ff, #3a7bd5);
-            background-clip: text;
-            color: transparent;
+            height: 100%;
+            overflow: hidden;
         }
     }
 
