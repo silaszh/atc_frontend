@@ -62,12 +62,25 @@
 <script setup lang="ts">
 import { Expand, Fold, HomeFilled, Monitor, ChatLineRound } from '@element-plus/icons-vue';
 import { ElContainer, ElHeader, ElAside, ElMain, ElMenu, ElMenuItem, ElIcon } from 'element-plus';
-import { ref } from 'vue';
+import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { RouterView, useRoute } from 'vue-router';
+import useEmotionWarning from './hooks/useEmotionWarning';
 
 const route = useRoute()
 
 const collapse = ref(false)
+
+const { start, stop } = useEmotionWarning()
+
+
+onMounted(() => {
+	start()
+})
+
+// onBeforeUnmount(() => {
+// 	console.log(121)
+// 	stop()
+// })
 
 </script>
 

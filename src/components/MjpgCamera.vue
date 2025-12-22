@@ -54,17 +54,11 @@ async function load() {
 }
 
 onMounted(() => {
-    if (autoload) {
-        load()
-        play()
-    }
+    if (autoload) load().then(() => play())
 })
 
 onActivated(() => {
-    if (autoload) {
-        load()
-        play()
-    }
+    if (autoload) load().then(() => play())
 })
 
 onDeactivated(() => {

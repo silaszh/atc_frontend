@@ -11,7 +11,8 @@
         <el-col :span="6">
             <el-card class="item" id="cam-card" body-class="camera-container" footer-class="camera-more">
                 <template v-if="firstFour.length != 0">
-                    <MjpgCamera v-for="employee in firstFour" :key="employee.id" :vid="employee.id" autoload />
+                    <MjpgCamera v-for="employee in firstFour" :key="employee.id" :vid="employee.id"
+                        @click="$router.push({ name: 'emp', params: { id: employee.id } })" autoload />
                 </template>
                 <el-empty v-else class="empty" :image-size="100" description="无在线员工" />
                 <template #footer>
@@ -155,6 +156,7 @@ onUnmounted(() => {
             min-height: 0;
             width: 100%;
             height: 100%;
+            cursor: pointer;
         }
 
         .empty {

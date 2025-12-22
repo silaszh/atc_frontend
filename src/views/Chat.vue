@@ -7,7 +7,9 @@
                 </ChatMessage>
                 <ChatResponse v-else :raw="content" />
             </template>
-            <Welcome v-else id="welcome" @task="(task) => { msg = task; sendMessage(); }" />
+            <template v-else>
+                <Welcome v-if="welcome" id="welcome" @task="(task) => { msg = task; sendMessage(); }" />
+            </template>
         </el-scrollbar>
         <div id="chatbox" :class="{ collapsed }">
             <textarea v-model="msg" ref="textarea" @keypress.enter.prevent="sendMessageByEnter"></textarea>
@@ -34,6 +36,8 @@ import Welcome from '@/components/Welcome.vue';
 
 const scrollbar = useTemplateRef("scrollbar")
 const textarea = useTemplateRef("textarea")
+
+const { welcome = true } = defineProps<{ welcome?: boolean }>()
 
 const messages = ref<{
     role: 'user' | 'assistant';

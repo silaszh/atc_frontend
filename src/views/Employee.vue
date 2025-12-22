@@ -7,7 +7,6 @@
         <el-splitter>
             <el-splitter-panel :resizable="false">
                 <div class="left">
-                    <!-- <RtcCamera :vid="route.params.id + ''" height="480" ref="video" class="camera" /> -->
                     <MjpgCamera :vid="route.params.id + ''" height="480" ref="video" class="camera" />
                 </div>
             </el-splitter-panel>
@@ -21,16 +20,21 @@
                         <div v-if="aiState">AI精神状态：{{ aiState }}</div>
                     </div>
                     <div>
-                        <el-button @click="controlCamera" :type="camBtn.type" :icon="camBtn.icon"
-                            :loading="camBtn.loading">
-                            {{ camBtn.text }}
-                        </el-button>
                         <el-button type="primary" :icon="Cpu" @click="analyseState"
                             :loading="analysing">AI分析</el-button>
+                        <el-button type="primary" :icon="ChatLineRound" @click="drawer = true">
+                            AI问答
+                        </el-button>
                     </div>
                 </div>
             </el-splitter-panel>
         </el-splitter>
+        <el-drawer v-model="drawer" body-class="drawer">
+            <template #header>
+                <span>快捷AI问答</span>
+            </template>
+            <Chat :welcome="false" />
+        </el-drawer>
     </el-page-header>
 </template>
 
@@ -38,68 +42,30 @@
 import MjpgCamera from '@/components/MjpgCamera.vue';
 import useEmployeeInfo, { type EmployeeInfo } from '@/hooks/useEmployeeInfo';
 import { useEmployeeStore } from '@/stores/employee';
-import { Cpu, VideoCamera, VideoPause, VideoPlay } from '@element-plus/icons-vue';
-import { ElAvatar, ElButton, ElMessage, ElPageHeader, ElSplitter, ElSplitterPanel } from 'element-plus';
+import { ChatLineRound, Cpu } from '@element-plus/icons-vue';
+import { ElAvatar, ElButton, ElDrawer, ElMessage, ElPageHeader, ElSplitter, ElSplitterPanel } from 'element-plus';
 import { onActivated, onDeactivated, ref, shallowRef, useTemplateRef, watchEffect } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import Chat from './Chat.vue';
 const route = useRoute()
 const router = useRouter()
 const { getInfo, ai } = useEmployeeInfo()
 const employeeStore = useEmployeeStore()
 
+const drawer = ref(false)
 const info = ref<EmployeeInfo>()
 const analysing = ref(false)
 const aiState = ref<string>()
 
 const video = useTemplateRef('video')
 
-
-const camBtn = shallowRef({
-    type: "primary" as "primary" | "success",
-    icon: VideoCamera,
-    loading: false,
-    text: "加载监控"
-})
-
-
-watchEffect(() => {
-    if (video.value?.available) {
-        if (video.value.playing) {
-            camBtn.value = {
-                icon: VideoPause,
-                text: "暂停监控",
-                type: "success",
-                loading: false
-            }
-        } else {
-            camBtn.value = {
-                icon: VideoPlay,
-                text: "播放监控",
-                type: "success",
-                loading: false
-            }
-        }
-    } else {
-        camBtn.value = {
-            type: "primary",
-            icon: VideoCamera,
-            text: "加载监控",
-            loading: video.value?.loading ?? false,
-        }
-    }
-})
-
 async function controlCamera() {
     if (!employeeStore.selected?.online) {
         ElMessage("该员工当前不在线，无法加载监控")
         return
     }
-    if (video.value?.playing) {
-        video.value.pause()
-    } else {
-        await video.value?.load()
-        video.value?.play()
-    }
+    await video.value?.load()
+    video.value?.play()
 }
 
 async function analyseState() {
@@ -113,8 +79,8 @@ function goBack() {
 }
 
 onActivated(async () => {
-    console.log(info.value)
     info.value = await getInfo(route.params.id as string)
+    controlCamera()
 })
 
 onDeactivated(() => {
@@ -140,6 +106,12 @@ onDeactivated(() => {
 
     .info {
         margin: 8px;
+        text-align: center;
+        line-height: 1.5;
     }
+}
+
+:deep(.drawer) {
+    padding: 16px 0;
 }
 </style>
