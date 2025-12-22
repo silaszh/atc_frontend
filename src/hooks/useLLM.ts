@@ -24,10 +24,22 @@ export default function useLLM() {
 			body: JSON.stringify({ message: msg }),
 		})
 		const data = await response.json()
-		return data
+		return data as { message: string }
+	}
+
+	async function analyse(personId: string) {
+		const response = await fetch(`/api/analysis/${personId}`, {
+			method: 'POST',
+			headers: {
+				'Content-Type': 'application/json',
+			},
+		})
+		const data = await response.json()
+		return data as { online: boolean; analysis: string }
 	}
 
 	return {
 		prompt,
+		analyse,
 	}
 }

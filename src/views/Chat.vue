@@ -26,7 +26,7 @@
 </template>
 
 <script setup lang="ts">
-import { onUpdated, ref, useTemplateRef } from 'vue';
+import { onMounted, onUpdated, ref, useTemplateRef, watch } from 'vue';
 import ChatMessage from '@/components/ChatMessage.vue';
 import { Top, Bottom } from '@element-plus/icons-vue';
 import useLLM from '@/hooks/useLLM';
@@ -37,7 +37,7 @@ import Welcome from '@/components/Welcome.vue';
 const scrollbar = useTemplateRef("scrollbar")
 const textarea = useTemplateRef("textarea")
 
-const { welcome = true } = defineProps<{ welcome?: boolean }>()
+const { welcome = true, placeholder } = defineProps<{ welcome?: boolean, placeholder?: string }>()
 
 const messages = ref<{
     role: 'user' | 'assistant';
@@ -81,6 +81,18 @@ function toggleCollapse(force?: boolean) {
         textarea.value?.focus();
     }
 }
+
+onMounted(() => {
+    if (placeholder !== undefined) {
+        msg.value = placeholder;
+    }
+})
+
+watch(() => placeholder, (newVal) => {
+    if (newVal !== undefined) {
+        msg.value = newVal;
+    }
+})
 
 </script>
 

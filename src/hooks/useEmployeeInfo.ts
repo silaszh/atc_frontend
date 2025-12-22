@@ -12,10 +12,5 @@ export default function useEmployeeInfo() {
 		return await res.json()
 	}
 
-	async function ai(id: string) {
-		// TODO
-		return 'sleepy'
-	}
-
-	return { getInfo, ai }
+	return { getInfo }
 }
