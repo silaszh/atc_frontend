@@ -1,8 +1,10 @@
+import { useInboxStore } from '@/stores/inbox'
 import { ElNotification } from 'element-plus'
 import io, { Socket } from 'socket.io-client'
 import { useRouter } from 'vue-router'
 
 export default function useEmotionWarning() {
+	const inboxStore = useInboxStore()
 	let socket: Socket | undefined
 
 	function start() {
@@ -25,6 +27,7 @@ export default function useEmotionWarning() {
 						})
 					},
 				})
+				inboxStore.pushMessage(`员工 ${id} 情绪异常`, 'warning')
 			}
 		})
 	}

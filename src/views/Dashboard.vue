@@ -27,10 +27,17 @@
             </el-card>
         </el-col>
     </el-row>
+    <el-timeline class="timeline" reverse>
+        <el-timeline-item v-for="(msg, index) in inboxStore.inbox" :key="index"
+            :timestamp="msg.timestamp"
+            :type="msg.type">
+            {{ msg.content }}
+        </el-timeline-item>
+    </el-timeline>
 </template>
 
 <script setup lang="ts">
-import { ElButton, ElCard, ElCol, ElEmpty, ElIcon, ElRow, ElStatistic, ElLink } from 'element-plus';
+import { ElButton, ElCard, ElCol, ElEmpty, ElIcon, ElRow, ElStatistic, ElLink, ElTimeline, ElTimelineItem } from 'element-plus';
 import { ArrowRight, Refresh } from '@element-plus/icons-vue';
 import { Pie } from 'vue-chartjs';
 
@@ -41,10 +48,11 @@ import { useRouter } from 'vue-router';
 
 import MjpgCamera from '@/components/MjpgCamera.vue';
 import { useEmployeeStore } from '@/stores/employee';
-
+import { useInboxStore } from '@/stores/inbox';
 ChartJS.register(ArcElement, Tooltip)
 
 const employeeStore = useEmployeeStore()
+const inboxStore = useInboxStore()
 const router = useRouter();
 
 const firstFour = computed(() => employeeStore.online.slice(0, 4))
@@ -170,5 +178,9 @@ onUnmounted(() => {
         display: flex;
         justify-content: space-between;
     }
+}
+
+.timeline {
+    margin-top: 36px;
 }
 </style>
