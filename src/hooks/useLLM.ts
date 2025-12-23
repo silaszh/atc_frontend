@@ -1,3 +1,12 @@
+export interface AnalysisResult {
+	level_code: number
+	level_name: '未知' | '极度危险' | '危险' | '警示' | '正常'
+	json_analysis: string
+	image_analysis: string
+	conclusion: string
+	raw_message: string
+}
+
 export default function useLLM() {
 	let chatId: string | undefined
 
@@ -35,7 +44,7 @@ export default function useLLM() {
 			},
 		})
 		const data = await response.json()
-		return data as { online: boolean; analysis: string }
+		return data as { online: boolean; analysis: AnalysisResult }
 	}
 
 	return {

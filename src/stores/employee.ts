@@ -19,7 +19,6 @@ export interface RawEmployeeInfo {
 
 export const useEmployeeStore = defineStore('employee', () => {
 	const employees = ref<BriefEmployeeInfo[]>([])
-	const selected = ref<BriefEmployeeInfo | null>(null)
 	const online = computed(() => employees.value.filter(e => e.online))
 
 	let pollingInterval: number | null = null
@@ -55,17 +54,16 @@ export const useEmployeeStore = defineStore('employee', () => {
 		}
 	}
 
-	function selectEmployee(idx: number) {
-		selected.value = employees.value[idx] ?? null
+	function getEmployeeById(id: string) {
+		return employees.value.find(employee => employee.id === id) ?? null
 	}
 
 	return {
 		employees,
-		selected,
 		online,
 		fetchEmployees,
 		startPolling,
 		stopPolling,
-		selectEmployee,
+		getEmployeeById
 	}
 })

@@ -32,10 +32,9 @@ const router = useRouter()
 const employeeStore = useEmployeeStore()
 
 function viewDetails(idx: number) {
-    employeeStore.selectEmployee(idx)
     router.push({
         name: 'emp', params: {
-            id: employeeStore.selected!.id
+            id: employeeStore.employees[idx]?.id
         }
     })
 }
@@ -72,12 +71,12 @@ li {
     border-radius: 4px;
     transition: .3s;
 
-    .circle-container{
+    .circle-container {
         display: flex;
         justify-content: center;
         align-items: center;
     }
-    
+
     .circle {
         $d: 16px;
         width: $d;

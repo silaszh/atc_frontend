@@ -28,8 +28,7 @@
         </el-col>
     </el-row>
     <el-timeline class="timeline" reverse>
-        <el-timeline-item v-for="(msg, index) in inboxStore.inbox" :key="index"
-            :timestamp="msg.timestamp"
+        <el-timeline-item v-for="(msg, index) in inboxStore.inbox" :key="index" :timestamp="msg.timestamp"
             :type="msg.type">
             {{ msg.content }}
         </el-timeline-item>

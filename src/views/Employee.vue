@@ -12,7 +12,8 @@
             </el-splitter-panel>
             <el-splitter-panel size="20%" :collapsible="true">
                 <div class="right">
-                    <el-avatar shape="square" :size="120" fit="contain" :src="info?.avatar" />
+                    <el-avatar shape="square" :size="120" fit="contain" :src="info?.avatar"
+                        style="background-color: transparent;" />
                     <el-descriptions class="info" title="员工信息" :column="1" border>
                         <el-descriptions-item>
                             <template #label>
@@ -42,14 +43,14 @@
                                     工作状态
                                 </div>
                             </template>
-                            <el-tag size="small" :type="stateMap[aiState]?.color">
-                                {{ stateMap[aiState]?.desc }}
+                            <el-tag size="small" :type="aiState?.color">
+                                {{ aiState?.desc }}
                             </el-tag>
                         </el-descriptions-item>
                     </el-descriptions>
                     <div>
                         <el-button type="primary" :icon="Cpu" @click="analyseState" :loading="analysing"
-                            :disabled="!employeeStore.selected?.online">AI分析</el-button>
+                            :disabled="!employeeStore.getEmployeeById(route.params.id as string)?.online">AI分析</el-button>
                         <el-button type="primary" :icon="ChatLineRound" @click="drawer = true">
                             AI问答
                         </el-button>
@@ -76,21 +77,22 @@ import { onActivated, onDeactivated, ref, useTemplateRef } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import Chat from './Chat.vue';
 import useLLM from '@/hooks/useLLM';
+import { useInboxStore } from '@/stores/inbox';
 const route = useRoute()
 const router = useRouter()
 const { getInfo } = useEmployeeInfo()
 const { analyse } = useLLM()
 const employeeStore = useEmployeeStore()
+const inboxStore = useInboxStore()
 
 const drawer = ref(false)
 const info = ref<EmployeeInfo>()
 const analysing = ref(false)
-const aiState = ref<number>()
 
 const video = useTemplateRef('video')
 
 async function controlCamera() {
-    if (!employeeStore.selected?.online) {
+    if (!employeeStore.getEmployeeById(route.params.id as string)?.online) {
         ElMessage("该员工当前不在线，无法加载监控")
         return
     }
@@ -99,13 +101,14 @@ async function controlCamera() {
 }
 
 type Color = "info" | "danger" | "warning" | "success"
+const aiState = ref<{ color: Color, desc: string }>()
 
-const stateMap: { color: Color; desc: string }[] = [
-    { color: "info", desc: "未知" },
-    { color: "danger", desc: "极度危险" },
-    { color: "danger", desc: "危险" },
-    { color: "warning", desc: "警示" },
-    { color: "success", desc: "正常" }
+const level_color: Color[] = [
+    'info',
+    'danger',
+    'danger',
+    'warning',
+    'success',
 ]
 
 async function analyseState() {
@@ -118,16 +121,18 @@ async function analyseState() {
     }
     const analysis = res.analysis
     console.log(analysis)
-    const matchRet = analysis.match(/\[(\d)\]/)
-    if (matchRet) {
-        const index = parseInt(matchRet[1]!)
-        if (index > 0 && index < stateMap.length) {
-            aiState.value = index
-            analysing.value = false
-            return
+    const idx = analysis.level_code
+    if (idx > 0 && idx < level_color.length) {
+        aiState.value = {
+            desc: analysis.level_name,
+            color: level_color[idx]!
         }
+        const msg = `员工 ${info.value?.name}(${info.value?.id}) 工作状态分析为${aiState.value.desc}`
+        inboxStore.pushMessage(msg, aiState.value.color)
+    } else aiState.value = {
+        desc: '未知',
+        color: level_color[0]!
     }
-    aiState.value = 0
     analysing.value = false
 }
 
@@ -137,6 +142,7 @@ function goBack() {
 
 onActivated(async () => {
     aiState.value = undefined
+    info.value = undefined
     info.value = await getInfo(route.params.id as string)
     controlCamera()
 })

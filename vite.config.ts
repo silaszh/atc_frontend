@@ -30,6 +30,7 @@ export default defineConfig({
 				ws: true,
 				target: 'ws://127.0.0.1:5000',
 			},
+			'/avatar': 'http://127.0.0.1:5000',
 			'/api': 'http://127.0.0.1:5000',
 		},
 	},
